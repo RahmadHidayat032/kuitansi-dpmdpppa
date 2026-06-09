@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Kuitansi Resmi Pemkab HSS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @media print {
+            body {
+                background-color: white;
+                color: black;
+                padding: 0;
+                margin: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-area {
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            @page {
+                size: A4 landscape;
+                margin: 1.2cm 1.5cm;
+            }
+        }
+        /* Mengatur keselarasan titik dua vertikal */
+        .titik-dua {
+            width: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800 min-h-screen pb-12">
+
+    <!-- PANEL NAVIGASI & FORM INPUT (Sembunyi Saat Cetak) -->
+    <header class="bg-slate-800 text-white py-4 shadow-md mb-6 no-print">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold">Aplikasi Cetak & Arsip Kuitansi</h1>
+                <p class="text-xs text-slate-300">Dinas Pemberdayaan Masyarakat dan Desa, Pemberdayaan Perempuan dan Perlindungan Anak</p>
+                <p class="text-xs text-slate-300">Kabupaten Hulu Sungai Selatan</p>
+            </div>
+            <button onclick="eksporKeCSV()" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-1.5 px-4 rounded shadow text-xs transition cursor-pointer">
+                📦 Ekspor Arsip (CSV)
+            </button>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- CONTROL INPUT PANEL (No Print) -->
+        <section class="lg:col-span-4 space-y-4 no-print">
+            <div class="bg-white p-5 rounded-lg shadow border border-gray-200 text-xs space-y-3">
+                <h2 class="text-base font-bold text-slate-800 border-b pb-1.5 mb-2">Data Pengeluaran</h2>
+                
+                <form id="kuitansiForm" class="space-y-3">
+                    <div>
+                        <label class="block font-medium mb-0.5">Sub Kegiatan</label>
+                        <select id="inputSubKegiatan" class="w-full border rounded px-2 py-1.5 bg-white" required>
+                            <option value="">-- Pilih Sub Kegiatan --</option>
+                            <option value="Penyusunan Dokumen Perencanaan Perangkat Daerah">Penyusunan Dokumen Perencanaan Perangkat Daerah</option>
+                            <option value="Evaluasi Kinerja Perangkat Daerah">Evaluasi Kinerja Perangkat Daerah</option>
+                            <option value="Koordinasi Dan Penyusunan Laporan Keuangan Akhir Tahun Skpd">Koordinasi Dan Penyusunan Laporan Keuangan Akhir Tahun Skpd</option>
+                            <option value="Koordinasi Dan Penyusunan Laporan Keuangan Bulanan Triwulanan Semesteran Skpd">Koordinasi Dan Penyusunan Laporan Keuangan Bulanan Triwulanan Semesteran Skpd</option>
+                            <option value="Penyusunan Pelaporan Dan Analisis Prognosis Realisasi Anggaran">Penyusunan Pelaporan Dan Analisis Prognosis Realisasi Anggaran</option>
+                            <option value="Penyediaan Komponen Instalasi Listrik penerangan Bangunan Kantor">Penyediaan Komponen Instalasi Listrik penerangan Bangunan Kantor</option>
+                            <option value="Penyediaan Peralatan dan Pperlengkapan Kantor">Penyediaan Peralatan dan Pperlengkapan Kantor</option>
+                            <option value="Penyediaan Bahan Logistik Kantor">Penyediaan Bahan Logistik Kantor</option>
+                            <option value="Penyediaan Barang Cetakan Dan Penggandaan">Penyediaan Barang Cetakan Dan Penggandaan</option>
+                            <option value="Penyediaan Bahan Bacaan Dan Peraturan Perundang-undangan">Penyediaan Bahan Bacaan Dan Peraturan Perundang-undangan</option>
+                            <option value="Penyenanggaran Rapat Koordinasi Dan Konsultasi Skpd">Penyelenggaraan Rapat Koordinasi Dan Konsultasi Skpd</option>
+                            <option value="Pengadaan Sarana Dan Prasarana Gedung Kantor Atau Bangunan Lainnya">Pengadaan Sarana Dan Prasarana Gedung Kantor Atau Bangunan Lainnya</option>
+                            <option value="Penyediaan Jasa Komunikasi, Sumber Daya Air Dan Listrik">Penyediaan Jasa Komunikasi, Sumber Daya Air Dan Listrik</option>
+                            <option value="Penyediaan Jasa Pelayanan Umum Kantor">Penyediaan Jasa Pelayanan Umum Kantor</option>
+                            <option value="Penyediaan Jasa Pemeliharaan, Biaya Pemeliharaan, Pajak Dan Perizinan Kendaraan Dinas Operasional Atau Lapangan">Penyediaan Jasa Pemeliharaan, Biaya Pemeliharaan, Pajak Dan Perizinan Kendaraan Dinas Operasional Atau Lapangan</option>
+                            <option value="Pemeliharaan/Rehabilitas Saran dan Prasarana Gedung Kantor atau Bangunan Lainnya">Pemeliharaan/Rehabilitas Saran dan Prasarana Gedung Kantor atau Bangunan Lainnya</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block font-medium mb-0.5">Rekening Belanja</label>
+                        <select id="inputRekening" class="w-full border rounded px-2 py-1.5 bg-white" required>
+                            <option value="">-- Pilih Sub Kegiatan Terlebih Dahulu --</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block font-medium mb-0.5">Nama Barang / Spesifikasi</label>
+                        <input type="text" id="inputNamaBarang" class="w-full border rounded px-2 py-1.5" placeholder="Contoh: Materai" required>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-medium mb-0.5">Jumlah (Qty)</label>
+                            <input type="number" id="inputVol" class="w-full border rounded px-2 py-1.5" placeholder="50" required>
+                        </div>
+                        <div>
+                            <label class="block font-medium mb-0.5">Harga Satuan (Rp)</label>
+                            <input type="number" id="inputSatuan" class="w-full border rounded px-2 py-1.5" placeholder="10000" required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-medium mb-0.5">Uraian Lengkap (Keperluan)</label>
+                        <textarea id="inputKeperluan" rows="2" class="w-full border rounded px-2 py-1.5" required></textarea>
+                    </div>
+
+                    <div class="border-t pt-2 mt-1">
+                        <h3 class="font-bold text-gray-600 mb-1">Pihak Penerima</h3>
+                        <div class="space-y-1.5">
+                            <input type="text" id="inputNama" placeholder="Nama Lengkap" class="w-full border rounded px-2 py-1.5" required>
+                            <input type="text" id="inputJabatan" placeholder="Jabatan" class="w-full border rounded px-2 py-1.5">
+                            <input type="text" id="inputAlamat" placeholder="Alamat" class="w-full border rounded px-2 py-1.5">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-blue-700 text-white font-semibold py-2 rounded shadow hover:bg-blue-800 transition cursor-pointer">
+                        Sinkronkan ke Template
+                    </button>
+                </form>
+            </div>
+
+            <!-- Panel Riwayat -->
+            <div class="bg-white p-4 rounded-lg shadow border border-gray-200 text-xs">
+                <div class="flex justify-between items-center border-b pb-1.5 mb-2">
+                    <h3 class="font-bold text-gray-700">Database Lokal</h3>
+                    <button onclick="hapusSemuaRiwayat()" class="text-red-500 hover:underline cursor-pointer">Kosongkan</button>
+                </div>
+                <div id="daftarRiwayat" class="space-y-1.5 max-h-40 overflow-y-auto">
+                    <p class="text-gray-400 italic text-center py-1">Belum ada rekam data.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- AREA CETAK REPLIKA 100% (Sesuai image_6e2fa1.png) -->
+        <section class="lg:col-span-8">
+            <div class="no-print mb-4 flex justify-between items-center bg-teal-50 p-3 border border-teal-200 rounded">
+                <span class="text-xs text-teal-800 font-medium">✨ Layout disesuaikan persis dengan struktur garis dan tabel mengambang pada gambar image_6e2fa1.png.</span>
+                <button onclick="window.print()" class="bg-teal-600 text-white px-4 py-1.5 text-xs rounded font-semibold shadow hover:bg-teal-700 transition cursor-pointer">🖨️ Cetak Sekarang</button>
+            </div>
+
+            <!-- DOKUMEN UTAMA -->
+            <div class="print-area bg-white p-8 rounded-lg shadow-md border border-gray-300 max-w-4xl mx-auto text-black text-[11px] font-sans antialiased">
+                
+                <!-- KOP ATAS -->
+                <div class="flex justify-between items-start pb-2 mb-2">
+                    <!-- Logo & Judul Instansi -->
+                    <div class="flex items-center space-x-4 w-3/5">
+                        <!-- Logo Resmi Kabupaten (Menggantikan Kotak Placeholder) -->
+                        <div class="w-14 h-16 flex items-center justify-center shrink-0">
+                            <img src="Lambang_Kabupaten_Hulu_Sungai_Selatan.png" alt="Logo Kabupaten Hulu Sungai Selatan" class="max-w-full max-h-full object-contain">
+                        </div>
+                        <div class="leading-tight">
+                            <h3 class="font-bold uppercase tracking-wide text-[10px]">PEMERINTAH KABUPATEN HULU SUNGAI SELATAN</h3>
+                            <h2 class="font-bold text-[12px] uppercase text-gray-900 tracking-tight">DINAS PEMBERDAYAAN MASYARAKAT DAN DESA</h2>
+                            <h2 class="font-bold text-[10px] uppercase text-gray-900 tracking-tight">PEMBERDAYAAN PEREMPUAN DAN PERLINDUNGAN ANAK</h2>
+                            <p class="text-[9px] text-gray-500 mt-0.5">Jalan Aluh Idut No. 1 Kandangan, 71212</p>
+                            <p class="text-[8px] text-gray-400 italic font-mono">Email : dpmdpppa@hulusungaiselatankab.go.id</p>
+                            <p class="text-[8px] text-gray-400 italic font-mono">Website : https://dpmdpppa.hulusungaiselatankab.go.id</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Metadata Anggaran (Kanan) -->
+                    <div class="w-1/3 text-[10px] space-y-0.5 pl-4">
+                        <div class="flex"><span class="w-28">Tahun Anggaran</span><span class="titik-dua">:</span><span class="font-mono">2026</span></div>
+                        <div class="flex"><span class="w-28">Kode Rekening</span><span class="titik-dua">:</span><span id="lblKodeRekening" class="font-mono font-bold">-</span></div>
+                        <div class="flex"><span class="w-28">No. Bukti / BKU</span><span class="titik-dua">:</span><span>...........................</span></div>
+                        <div class="flex"><span class="w-28">Dibukukan Tgl</span><span class="titik-dua">:</span><span>...........................</span></div>
+                    </div>
+                </div>
+
+                <!-- JUDUL KUITANSI -->
+                <div class="text-center my-3">
+                    <h1 class="text-sm font-bold tracking-widest uppercase italic underline">K U I T A N S I</h1>
+                </div>
+
+                <!-- BLOK UTAMA STRUKTUR DATA -->
+                <div class="space-y-2 mt-4 text-[11px] leading-relaxed">
+                    <div class="flex items-start">
+                        <div class="w-32 font-bold uppercase shrink-0">SUDAH TERIMA DARI</div>
+                        <div class="titik-dua font-bold">:</div>
+                        <div class="flex-1">Bendahara Pengeluaran Dinas Pemberdayaan Masyarakat Desa, Pemberdayaan Perempuan & Perlindungan Anak</div>
+                    </div>
+                    
+                    <div class="flex items-start">
+                        <div class="w-32 font-bold uppercase shrink-0">UANG SEBESAR</div>
+                        <div class="titik-dua font-bold">:</div>
+                        <div class="flex-1 font-bold italic text-gray-900" id="lblTerbilang">...</div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="w-32 font-bold uppercase shrink-0">UNTUK KEPERLUAN</div>
+                        <div class="titik-dua font-bold">:</div>
+                        <div class="flex-1 font-medium" id="lblKeperluan">...</div>
+                    </div>
+
+                    <!-- SUB TABEL RINCIAN KOMODITAS MENGAMBANG SESUAI GAMBAR -->
+                    <div class="pt-2 pl-4">
+                        <div class="grid grid-cols-12 font-medium text-center text-gray-700 border-b border-gray-200 pb-1">
+                            <div class="col-span-2 text-left font-bold uppercase">rincian</div>
+                            <div class="col-span-1 text-center">:</div>
+                            <div class="col-span-4 text-left font-bold">Nama</div>
+                            <div class="col-span-2 font-bold">Jumlah</div>
+                            <div class="col-span-3 text-right font-bold">Total</div>
+                        </div>
+                        <div class="grid grid-cols-12 text-center pt-1 font-mono text-[10px]">
+                            <div class="col-span-2"></div>
+                            <div class="col-span-1"></div>
+                            <div class="col-span-4 text-left font-sans text-[11px]" id="lblTabNama">-</div>
+                            <div class="col-span-2" id="lblTabVol">-</div>
+                            <div class="col-span-3 text-right" id="lblTabSatuan">-</div>
+                        </div>
+                        <div class="grid grid-cols-12 text-center font-mono text-[10px]">
+                            <div class="col-span-9"></div>
+                            <div class="col-span-3 text-right border-t border-dotted border-gray-400 pt-0.5 font-bold" id="lblTabTotal">-</div>
+                        </div>
+                    </div>
+
+                    <!-- RUNNING METADATA BAWAH -->
+                    <div class="space-y-1 pt-2">
+                        <div class="flex items-center">
+                            <div class="w-32 font-bold uppercase shrink-0">TOTAL</div>
+                            <div class="titik-dua font-bold">:</div>
+                            <div class="font-mono font-bold" id="lblMetaTotal">-</div>
+                        </div>
+                        <div class="flex items-center text-[10px]">
+                            <div class="w-32 font-bold uppercase text-gray-600 shrink-0">SUB KEGIATAN</div>
+                            <div class="titik-dua">:</div>
+                            <div class="text-gray-800" id="lblSubKegiatan">-</div>
+                        </div>
+                        <div class="flex items-center text-[10px]">
+                            <div class="w-32 font-bold uppercase text-gray-600 shrink-0">Rincian</div>
+                            <div class="titik-dua">:</div>
+                            <div class="text-gray-800 italic" id="lblRincianBelanja">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOK KOTAK TERBILANG RP (SOLID BORDER SESUAI GAMBAR) -->
+                <div class="my-4 border-2 border-black flex items-center h-9 text-xs font-bold font-mono">
+                    <div class="w-32 text-center border-r-2 border-black font-sans uppercase tracking-wider italic bg-gray-50 py-2">TERBILANG</div>
+                    <div class="px-3 text-center text-sm font-sans">: &nbsp; Rp</div>
+                    <div class="flex-1 bg-gray-50/50 text-base font-bold pl-2 tracking-wide" id="lblUangKotak">-</div>
+                </div>
+
+                <!-- BLOK TANDA TANGAN (3 PILAR UTAMA) -->
+                <table class="w-full border-collapse border border-black text-center text-[10px] leading-snug mt-4">
+                    <tbody>
+                        <tr>
+                            <!-- Pilar 1: Mengetahui -->
+                            <td class="w-1/3 border border-black p-2.5 valign-top space-y-12">
+                                <div>
+                                    <p class="font-medium">Mengetahui/Menyetujui</p>
+                                    <p class="font-bold uppercase tracking-wide">ATASAN LANGSUNG</p>
+                                    <p class="font-bold uppercase text-gray-800">BENDAHARA PENGELUARAN</p>
+                                    <p class="text-[9px] text-gray-500">Pengguna Anggaran</p>
+                                </div>
+                                <div class="pt-4">
+                                    <p class="font-bold underline uppercase text-gray-950">M. TAUFIQURRAHMAN, S.STP, M.Si</p>
+                                    <p class="text-[9px] text-gray-600">NIP. 19850323 200412 1 001</p>
+                                </div>
+                            </td>
+
+                            <!-- Pilar 2: Lunas Dibayar -->
+                            <td class="w-1/3 border border-black p-2.5 valign-top space-y-10">
+                                <div class="text-left font-sans">
+                                    <p class="font-bold uppercase text-center text-gray-900 tracking-wide">LUNAS DIBAYAR</p>
+                                    <p class="text-gray-500 text-[9px] mt-1">Tanggal, ....................................</p>
+                                </div>
+                                <div class="font-bold uppercase text-gray-800 pt-1">
+                                    BENDAHARA PENGELUARAN
+                                </div>
+                                <div class="pt-4">
+                                    <p class="font-bold underline uppercase text-gray-950">NOOR AIDA MAY SANTY, S.M</p>
+                                    <p class="text-[9px] text-gray-600">NIP. 19800517 200701 2 015</p>
+                                </div>
+                            </td>
+
+                            <!-- Pilar 3: Penerima Uang -->
+                            <td class="w-1/3 border border-black p-2.5 text-left valign-top space-y-6">
+                                <div class="text-center font-sans">
+                                    <p class="text-gray-500">Kandangan, ....................................</p>
+                                    <p class="font-bold uppercase text-gray-900 tracking-wide mt-0.5">TANDA TERIMA</p>
+                                </div>
+                                <div class="space-y-1 text-[10px] pl-1 font-sans">
+                                    <div class="flex"><span class="w-14">Nama</span><span>: <strong id="lblPenerimaNama">-</strong></span></div>
+                                    <div class="flex"><span class="w-14">Jabatan</span><span>: <span id="lblPenerimaJabatan">-</span></span></div>
+                                    <div class="flex"><span class="w-14">Alamat</span><span>: <span id="lblPenerimaAlamat">-</span></span></div>
+                                </div>
+                                <div class="w-5/6 border-b border-black mx-auto pt-2"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- SEKTOR VERIFIKASI PPK - SKPD (BAWAH TENGAH) -->
+                <div class="w-full flex justify-center mt-3">
+                    <div class="w-3/5 border border-black text-center text-[10px] leading-tight bg-white">
+                        <div class="border-b border-black py-1 font-bold bg-gray-50/50 uppercase tracking-wide">TELAH DI VERIFIKASI</div>
+                        <div class="border-b border-black py-1 font-bold bg-gray-50/50 uppercase tracking-wide">OLEH PPK - SKPD</div>
+                        <div class="grid grid-cols-2 border-b border-black font-bold text-[9px]">
+                            <div class="border-r border-black py-1 uppercase">TANGGAL :</div>
+                            <div class="py-1 uppercase">PARAF</div>
+                        </div>
+                        <div class="grid grid-cols-2">
+                            <div class="border-r border-black h-12"></div>
+                            <div class="h-12 flex flex-col justify-end pb-1 px-1">
+                                <p class="font-bold underline uppercase text-gray-950">KARTIKA ADRIYANI, S.STP, M.Si</p>
+                                <p class="text-[8px] text-gray-600 font-mono">NIP. 19860825 200412 2 001</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- DATABASE SUB KEGIATAN & REKENING BELANJA -->
+    <script>
+        const databaseRelasi = {
+            "Penyusunan Dokumen Perencanaan Perangkat Daerah": [
+                { kode: "5.1.02.01.001.0026", nama: "Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak" },
+                { kode: "5.1.02.01.001.0052", nama: "Belanja Makanan dan Minuman Rapat" }
+            ],
+            "Evaluasi Kinerja Perangkat Daerah": [
+                { kode: "5.1.02.01.001.0026", nama: "Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak" },
+                { kode: "5.1.02.01.001.0052", nama: "Belanja Makanan dan Minuman Rapat" }
+            ],
+            "Koordinasi Dan Penyusunan Laporan Keuangan Akhir Tahun Skpd": [
+                { kode: "5.1.02.01.001.0026", nama: "Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak" },
+                { kode: "5.1.02.01.001.0052", nama: "Belanja Makanan dan Minuman Rapat" }
+            ],
+            "Koordinasi Dan Penyusunan Laporan Keuangan Bulanan Triwulanan Semesteran Skpd": [
+                { kode: "5.1.02.01.001.0026", nama: "Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak" },
+                { kode: "5.1.02.01.001.0052", nama: "Belanja Makanan dan Minuman Rapat" }
+            ],
+            "Penyusunan Pelaporan Dan Analisis Prognosis Realisasi Anggaran": [
+                { kode: "5.1.02.01.001.0026", nama: "Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak" },
+                { kode: "5.1.02.01.001.0052", nama: "Belanja Makanan dan Minuman Rapat" }
+            ],
+            "Penyediaan Komponen Instalasi Listrik penerangan Bangunan Kantor": [
+                { kode: "5.1.02.01.001.0031", nama: "Belanja Alat/Bahan untuk Kegiatan Kantor- Alat Listrik" }
+            ],
+            "Penyediaan Peralatan dan Pperlengkapan Kantor": [
+                { kode: "5.1.02.01.001.0027", nama: "Belanja Alat/Bahan untuk Kegiatan Kantor-Benda Pos - Materai" }
+            ],
+            "Penyediaan Bahan Logistik Kantor": [
+                { kode: "5.1.02.01.001.0052", nama: "Belanja Makanan dan Minuman Rapat" }
+            ],
+            "Penyediaan Barang Cetakan Dan Penggandaan": [
+                { kode: "5.1.02.01.001.0026", nama: "Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak" }
+            ],
+            "Penyediaan Bahan Bacaan Dan Peraturan Perundang-undangan": [
+                { kode: "5.1.02.01.001.0036", nama: "Belanja Bahan Bacaan dan Peraturan Perundang-undangan" }
+            ],
+            "Penyenanggaran Rapat Koordinasi Dan Konsultasi Skpd": [
+                { kode: "5.1.02.01.001.0052", nama: "Belanja Makanan dan Minuman Rapat" },
+                { kode: "5.1.02.04.01.0001", nama: "Belanja Perjalanan Dinas Biasa" }
+            ],
+            "Pengadaan Sarana Dan Prasarana Gedung Kantor Atau Bangunan Lainnya": [
+                { kode: "5.2.02.05.01.0005", nama: "Belanja Modal Bangunan Gedung Kantor" }
+            ],
+            "Penyediaan Jasa Komunikasi, Sumber Daya Air Dan Listrik": [
+                { kode: "5.1.02.02.01.0061", nama: "Belanja Langganan Listrik" }
+            ],
+            "Penyediaan Jasa Pelayanan Umum Kantor": [
+                { kode: "5.1.02.02.01.0026", nama: "Belanja Jasa Tenaga Administrasi" }
+            ],
+            "Penyediaan Jasa Pemeliharaan, Biaya Pemeliharaan, Pajak Dan Perizinan Kendaraan Dinas Operasional Atau Lapangan": [
+                { kode: "5.1.02.01.001.0004", nama: "Belanja Bahan-Bahan Bakar dan Pelumas" },
+                { kode: "5.1.02.01.001.0013", nama: "Belanja Suku Cadang-Suku Cadang Alat Angkutan" },
+                { kode: "5.1.02.02.01.0067", nama: "Belanja Pembayaran Pajak, Bea, dan Perizinan" },
+                { kode: "5.1.02.03.002.0035", nama: "Belanja Pemeliharaan Alat Angkutan-Alat Angkutan Darat Bermotor" }
+            ],
+            "Pemeliharaan/Rehabilitas Saran dan Prasarana Gedung Kantor atau Bangunan Lainnya": [
+                { kode: "5.1.02.03.02.0117", nama: "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja" }
+            ]
+        };
+    </script>
+
+    <!-- PROCESSING LOGIC JAVASCRIPT -->
+    <script>
+        function konversiTerbilang(angka) {
+            const bil = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"];
+            let terbilang = "";
+            angka = Math.floor(angka);
+            if (angka < 12) terbilang = " " + bil[angka];
+            else if (angka < 20) terbilang = konversiTerbilang(angka - 10) + " Belas";
+            else if (angka < 100) terbilang = konversiTerbilang(angka / 10) + " Puluh" + konversiTerbilang(angka % 10);
+            else if (angka < 200) terbilang = " Seratus" + konversiTerbilang(angka - 100);
+            else if (angka < 1000) terbilang = konversiTerbilang(angka / 100) + " Ratus" + konversiTerbilang(angka % 100);
+            else if (angka < 2000) terbilang = " Seribu" + konversiTerbilang(angka - 1000);
+            else if (angka < 1000000) terbilang = konversiTerbilang(angka / 1000) + " Ribu" + konversiTerbilang(angka % 1000);
+            else if (angka < 1000000000) terbilang = konversiTerbilang(angka / 1000000) + " Juta" + konversiTerbilang(angka % 1000000);
+            return terbilang;
+        }
+
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID').format(angka);
+        }
+
+        const inputSubKegiatan = document.getElementById('inputSubKegiatan');
+        const inputRekening = document.getElementById('inputRekening');
+        const form = document.getElementById('kuitansiForm');
+
+        // --- RELASI OTOMATIS ANTARA SUB KEGIATAN & REKENING ---
+        inputSubKegiatan.addEventListener('change', function() {
+            const subTerpilih = this.value;
+            inputRekening.innerHTML = '<option value="">-- Pilih Rekening --</option>';
+            
+            if (subTerpilih && databaseRelasi[subTerpilih]) {
+                databaseRelasi[subTerpilih].forEach(item => {
+                    const opsi = document.createElement('option');
+                    opsi.value = `${item.kode}|${item.nama}`;
+                    opsi.textContent = `${item.nama} (${item.kode})`;
+                    inputRekening.appendChild(opsi);
+                });
+            } else {
+                inputRekening.innerHTML = '<option value="">-- Pilih Sub Kegiatan Terlebih Dahulu --</option>';
+            }
+        });
+
+        // --- CORE DATABASE LOKAL STORAGE ---
+        let dbArsip = JSON.parse(localStorage.getItem('hss_clean_kuitansi')) || [];
+
+        function renderRiwayat() {
+            const wadah = document.getElementById('daftarRiwayat');
+            if (dbArsip.length === 0) {
+                wadah.innerHTML = `<p class="text-gray-400 italic text-center py-1">Belum ada rekam data.</p>`;
+                return;
+            }
+            wadah.innerHTML = '';
+            dbArsip.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = "p-2 border rounded bg-white flex justify-between items-center hover:border-blue-500 shadow-xs transition cursor-pointer text-[11px]";
+                div.innerHTML = `
+                    <div class="truncate flex-1 mr-2" onclick="muatArsip(${index})">
+                        <strong class="text-gray-800">${item.namaBarang} (${item.vol}x)</strong>
+                        <p class="text-[10px] text-gray-400 truncate">${item.keperluan}</p>
+                    </div>
+                    <button onclick="hapusSatu(event, ${index})" class="text-red-500 font-bold px-1.5">✕</button>
+                `;
+                wadah.appendChild(div);
+            });
+        }
+
+        function muatArsip(index) {
+            const d = dbArsip[index];
+            inputSubKegiatan.value = d.subKegiatan;
+            
+            // Trigger perubahan dropdown rekening agar datanya muncul dulu
+            const event = new Event('change');
+            inputSubKegiatan.dispatchEvent(event);
+            
+            inputRekening.value = d.rekeningValue;
+            document.getElementById('inputNamaBarang').value = d.namaBarang;
+            document.getElementById('inputVol').value = d.vol;
+            document.getElementById('inputSatuan').value = d.satuan;
+            document.getElementById('inputKeperluan').value = d.keperluan;
+            document.getElementById('inputNama').value = d.nama;
+            document.getElementById('inputJabatan').value = d.jabatan;
+            document.getElementById('inputAlamat').value = d.alamat;
+
+            petakanKeCetak(d);
+        }
+
+        function hapusSatu(e, index) {
+            e.stopPropagation();
+            dbArsip.splice(index, 1);
+            localStorage.setItem('hss_clean_kuitansi', JSON.stringify(dbArsip));
+            renderRiwayat();
+        }
+
+        function hapusSemuaRiwayat() {
+            if(confirm("Apakah Anda ingin membersihkan seluruh data kuitansi lokal?")) {
+                dbArsip = [];
+                localStorage.removeItem('hss_clean_kuitansi');
+                renderRiwayat();
+            }
+        }
+
+        function petakanKeCetak(data) {
+            const [kodeRekening, namaBelanja] = data.rekeningValue.split('|');
+            const totalAngka = parseInt(data.vol) * parseInt(data.satuan);
+
+            document.getElementById('lblKodeRekening').innerText = kodeRekening;
+            document.getElementById('lblSubKegiatan').innerText = data.subKegiatan;
+            document.getElementById('lblRincianBelanja').innerText = namaBelanja;
+            document.getElementById('lblKeperluan').innerText = data.keperluan;
+            
+            // Sub-rincian Tengah
+            document.getElementById('lblTabNama').innerText = data.namaBarang;
+            document.getElementById('lblTabVol').innerText = data.vol + " " + data.satuan;
+            document.getElementById('lblTabSatuan').innerText = "@ Rp. " + formatRupiah(data.satuan);
+            document.getElementById('lblTabTotal').innerText = "Rp. " + formatRupiah(totalAngka);
+
+            // Ringkasan Bawah
+            document.getElementById('lblMetaTotal').innerText = "Rp. " + formatRupiah(totalAngka);
+            document.getElementById('lblUangKotak').innerText = formatRupiah(totalAngka) + " ,-";
+            document.getElementById('lblTerbilang').innerText = (konversiTerbilang(totalAngka).trim() + " Rupiah").toUpperCase();
+
+            // Penerima Tanda Terima
+            document.getElementById('lblPenerimaNama').innerText = data.nama;
+            document.getElementById('lblPenerimaJabatan').innerText = data.jabatan;
+            document.getElementById('lblPenerimaAlamat').innerText = data.alamat;
+        }
+
+        // --- EKSPOR CSV ---
+        function eksporKeCSV() {
+            if (dbArsip.length === 0) { alert("Tidak ada data arsip."); return; }
+            let csvStr = "data:text/csv;charset=utf-8,Sub Kegiatan;Kode Rekening;Uraian;Total\r\n";
+            dbArsip.forEach(d => {
+                const [kode] = d.rekeningValue.split('|');
+                csvStr += `"${d.subKegiatan}";"${kode}";"${d.keperluan}";"${parseInt(d.vol)*parseInt(d.satuan)}"\r\n`;
+            });
+            const down = document.createElement("a");
+            down.setAttribute("href", encodeURI(csvStr));
+            down.setAttribute("download", "REKAP_ARSIP_KUITANSI.csv");
+            document.body.appendChild(down);
+            down.click();
+            document.body.removeChild(down);
+        }
+
+        // --- SUBMIT ACTION ---
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const payload = {
+                subKegiatan: inputSubKegiatan.value,
+                rekeningValue: inputRekening.value,
+                namaBarang: document.getElementById('inputNamaBarang').value,
+                vol: document.getElementById('inputVol').value,
+                satuan: document.getElementById('inputSatuan').value,
+                keperluan: document.getElementById('inputKeperluan').value,
+                nama: document.getElementById('inputNama').value,
+                jabatan: document.getElementById('inputJabatan').value || '-',
+                alamat: document.getElementById('inputAlamat').value || '-'
+            };
+
+            dbArsip.unshift(payload);
+            localStorage.setItem('hss_clean_kuitansi', JSON.stringify(dbArsip));
+            renderRiwayat();
+            petakanKeCetak(payload);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Load awal data
+        renderRiwayat();
+    </script>
+</body>
+</html>
